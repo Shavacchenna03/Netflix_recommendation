@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 726" width="1200" height="726" role="img" aria-labelledby="title desc">
+  <title id="title">Netflix Recommendation Research Lab — Architecture Overview</title>
+  <desc id="desc">Layered architecture diagram showing Data, AI/Logic, Backend, Interface, and External layers for the MovieLens 1M SVD baseline and Causal Uplift (T-Learner) pipeline.</desc>
+
+  <defs>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6D28D9"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B7280"/>
+    </marker>
+    <style>
+      .font { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .title { font-size: 24px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 13px; font-weight: 400; fill: #475569; }
+      .band-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+      .band-sub { font-size: 11px; font-weight: 500; opacity: 0.85; }
+      .box-title { font-size: 12.8px; font-weight: 700; }
+      .box-desc { font-size: 10.8px; font-weight: 400; }
+      .arrow-lbl { font-size: 9.8px; font-weight: 600; fill: #334155; }
+      .legend-txt { font-size: 11.5px; font-weight: 600; fill: #1E293B; }
+      .pill-txt { font-size: 11px; font-weight: 600; fill: #1E3A8A; }
+      .foot-txt { font-size: 10.5px; fill: #64748B; }
+    </style>
+  </defs>
+
+  <!-- Solid background for light & dark mode compatibility -->
+  <rect x="0" y="0" width="1200" height="726" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="36" y="24" width="6" height="50" rx="3" fill="#7C3AED"/>
+  <text x="54" y="47" class="font title">Netflix Recommendation Research Lab</text>
+  <text x="54" y="68" class="font subtitle">Dual-Paradigm Recommender on MovieLens 1M: Truncated SVD Baseline + Causal Uplift (T-Learner)</text>
+
+  <!-- Right summary pill -->
+  <rect x="920" y="33" width="244" height="32" rx="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="1042" y="53" text-anchor="middle" class="font pill-txt">MovieLens 1M · 1,000,209 ratings</text>
+
+  <!-- ================= LAYER BANDS ================= -->
+  <!-- Row 1: Interface (Blue) -->
+  <rect x="36" y="96" width="1128" height="100" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="52" y="138" class="font band-label" fill="#1E40AF">Interface</text>
+  <text x="52" y="155" class="font band-sub" fill="#1D4ED8">Notebook UI &amp;</text>
+  <text x="52" y="169" class="font band-sub" fill="#1D4ED8">Visual Outputs</text>
+
+  <!-- Row 2: Backend (Green) -->
+  <rect x="36" y="226" width="1128" height="100" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="52" y="268" class="font band-label" fill="#166534">Backend</text>
+  <text x="52" y="285" class="font band-sub" fill="#15803D">Pipeline, Lookup</text>
+  <text x="52" y="299" class="font band-sub" fill="#15803D">&amp; Evaluation</text>
+
+  <!-- Row 3: AI / Logic (Purple) -->
+  <rect x="36" y="356" width="1128" height="102" rx="10" fill="#FAF5FF" stroke="#D8B4FE" stroke-width="1.5"/>
+  <text x="52" y="399" class="font band-label" fill="#5B21B6">AI / Logic</text>
+  <text x="52" y="416" class="font band-sub" fill="#6D28D9">Models &amp; Causal</text>
+  <text x="52" y="430" class="font band-sub" fill="#6D28D9">Simulation</text>
+
+  <!-- Row 4: Data (Orange) & External (Grey) -->
+  <rect x="36" y="488" width="858" height="106" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+  <text x="52" y="534" class="font band-label" fill="#9A3412">Data</text>
+  <text x="52" y="551" class="font band-sub" fill="#C2410C">Local Dataset</text>
+  <text x="52" y="565" class="font band-sub" fill="#C2410C">&amp; Feature Pools</text>
+
+  <rect x="908" y="488" width="256" height="106" rx="10" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="924" y="510" class="font band-label" fill="#374151">External</text>
+
+  <!-- ================= ARROWS ================= -->
+  <!-- Column grid: Col A 180..388 (cx=284) | Col B 416..616 (cx=516) | corridor 616..676 | Col C 676..876 (cx=776) | gap 876..918 | Col D 918..1148 (cx=1033) -->
+
+  <!-- Origin: GroupLens -> MovieLens 1M along bottom gutter -->
+  <path d="M 988 580 L 988 612 L 284 612 L 284 584" fill="none" stroke="#6B7280" stroke-width="1.5" marker-end="url(#arrow-grey)"/>
+  <rect x="595" y="603" width="90" height="16" rx="4" fill="#F8FAFC"/>
+  <text x="640" y="615" text-anchor="middle" class="font arrow-lbl" fill="#4B5563">dataset origin</text>
+
+  <!-- MovieLens 1M -> 80/20 Split & Matrix -->
+  <line x1="388" y1="542" x2="413" y2="542" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+
+  <!-- MovieLens 1M -> Genre Cosine Similarity (genres) -->
+  <line x1="284" y1="504" x2="284" y2="446" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <rect x="259" y="465" width="50" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="284" y="476.5" text-anchor="middle" class="font arrow-lbl">genres</text>
+
+  <!-- 80/20 Split & Matrix -> TruncatedSVD (train) -->
+  <line x1="500" y1="504" x2="500" y2="446" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <rect x="478" y="465" width="44" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="500" y="476.5" text-anchor="middle" class="font arrow-lbl">train</text>
+
+  <!-- TruncatedSVD -> Top-25 Candidate Pools (gutter y=474) -->
+  <path d="M 556 442 L 556 474 L 776 474 L 776 501" fill="none" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <rect x="668" y="465" width="68" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="702" y="476.5" text-anchor="middle" class="font arrow-lbl">top-25 pool</text>
+
+  <!-- White bridge halo where Top-25 -> Feature Pipeline crosses purple line at (634, 474) -->
+  <rect x="630" y="468" width="8" height="12" fill="#F8FAFC"/>
+
+  <!-- Top-25 Candidate Pools -> Feature Pipeline (left corridor x=634, clear of boxes & right corridor) -->
+  <path d="M 676 542 L 634 542 L 634 334 L 594 334 L 594 314" fill="none" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <rect x="615" y="400" width="38" height="16" rx="3" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="0.6"/>
+  <text x="634" y="411" text-anchor="middle" class="font arrow-lbl">25/u</text>
+
+  <!-- Genre Cosine Similarity -> Query & Validation -->
+  <line x1="256" y1="372" x2="256" y2="314" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+
+  <!-- TruncatedSVD -> Query & Validation (gutter y=342) -->
+  <path d="M 480 372 L 480 342 L 320 342 L 320 314" fill="none" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <rect x="366" y="334" width="68" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="400" y="345" text-anchor="middle" class="font arrow-lbl">SVD scores</text>
+
+  <!-- Feature Pipeline -> Causal Simulator (right corridor x=658, strictly separated from x=634) -->
+  <path d="M 616 276 L 658 276 L 658 400 L 673 400" fill="none" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <rect x="637" y="334" width="42" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="658" y="345" text-anchor="middle" class="font arrow-lbl">8 feats</text>
+
+  <!-- Causal Simulator -> T-Learner Estimator (horizontal, 42px gap 876..918) -->
+  <line x1="876" y1="407" x2="914" y2="407" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <rect x="881" y="388" width="32" height="15" rx="3" fill="#FAF5FF"/>
+  <text x="897" y="399" text-anchor="middle" class="font arrow-lbl">W, Y</text>
+
+  <!-- T-Learner -> Post-Hoc Evaluator (gutter y=342) -->
+  <path d="M 976 372 L 976 342 L 820 342 L 820 314" fill="none" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <rect x="875" y="334" width="48" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="899" y="345" text-anchor="middle" class="font arrow-lbl">uplift, μ₁</text>
+
+  <!-- Causal Simulator -> Post-Hoc Evaluator (dashed post-hoc truth only) -->
+  <line x1="776" y1="372" x2="776" y2="314" stroke="#6D28D9" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-purple)"/>
+  <rect x="742" y="334" width="68" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="776" y="345" text-anchor="middle" class="font arrow-lbl">true p₁−p₀</text>
+
+  <!-- Query & Validation -> Code.ipynb Demos -->
+  <line x1="284" y1="242" x2="284" y2="184" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- Post-Hoc Evaluator -> Scorecards & Tables (gutter y=211) -->
+  <path d="M 736 242 L 736 211 L 516 211 L 516 184" fill="none" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <rect x="598" y="203" width="56" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="626" y="214" text-anchor="middle" class="font arrow-lbl">metrics</text>
+
+  <!-- Post-Hoc Evaluator -> Matplotlib Charts -->
+  <line x1="776" y1="242" x2="776" y2="184" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- Planned dashed path: T-Learner -> Online Router -> Web UI -->
+  <line x1="1038" y1="372" x2="1038" y2="314" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-grey)"/>
+  <line x1="1038" y1="242" x2="1038" y2="184" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-grey)"/>
+
+  <!-- ================= ROW 1 BOXES: INTERFACE (BLUE) ================= -->
+  <!-- Col A: Code.ipynb Demos -->
+  <rect x="180" y="112" width="208" height="68" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+  <rect x="192" y="124" width="16" height="14" rx="2" fill="none" stroke="#1E3A8A" stroke-width="1.5"/>
+  <line x1="192" y1="129" x2="208" y2="129" stroke="#1E3A8A" stroke-width="1.5"/>
+  <circle cx="195.5" cy="126.5" r="0.9" fill="#1E3A8A"/>
+  <text x="215" y="136" class="font box-title" fill="#1E3A8A">Code.ipynb Demos</text>
+  <text x="192" y="154" class="font box-desc" fill="#1E40AF">User 42 SVD · Title similarity</text>
+  <text x="192" y="169" class="font box-desc" fill="#1E40AF">User 1861 Uplift comparison</text>
+
+  <!-- Col B: Scorecards & Tables -->
+  <rect x="416" y="112" width="200" height="68" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+  <rect x="428" y="124" width="16" height="14" rx="2" fill="none" stroke="#1E3A8A" stroke-width="1.5"/>
+  <line x1="428" y1="129" x2="444" y2="129" stroke="#1E3A8A" stroke-width="1.3"/>
+  <line x1="436" y1="129" x2="436" y2="138" stroke="#1E3A8A" stroke-width="1.3"/>
+  <text x="451" y="136" class="font box-title" fill="#1E3A8A">Scorecards &amp; Tables</text>
+  <text x="428" y="154" class="font box-desc" fill="#1E40AF">RMSE 2.7006 · P@10 0.2832</text>
+  <text x="428" y="169" class="font box-desc" fill="#1E40AF">SVD vs Uplift policy table</text>
+
+  <!-- Col C: Matplotlib Charts -->
+  <rect x="676" y="112" width="200" height="68" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+  <path d="M 689 138 L 689 124 M 689 138 L 704 138" fill="none" stroke="#1E3A8A" stroke-width="1.5"/>
+  <rect x="692" y="131" width="3" height="7" fill="#2563EB"/>
+  <rect x="697" y="127" width="3" height="11" fill="#1E3A8A"/>
+  <rect x="702" y="129" width="3" height="9" fill="#2563EB"/>
+  <text x="712" y="136" class="font box-title" fill="#1E3A8A">Matplotlib Charts</text>
+  <text x="688" y="154" class="font box-desc" fill="#1E40AF">Cell 13 dual-axis bar chart</text>
+  <text x="688" y="169" class="font box-desc" fill="#1E40AF">Cell 16 2×2 diagnostic plots</text>
+
+  <!-- Col D: Web UI / REST API (Planned, Dashed) -->
+  <rect x="918" y="112" width="230" height="68" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="6,4" fill-opacity="0.65"/>
+  <circle cx="938" cy="131" r="7" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
+  <ellipse cx="938" cy="131" rx="3.2" ry="7" fill="none" stroke="#1E3A8A" stroke-width="1.2"/>
+  <line x1="931" y1="131" x2="945" y2="131" stroke="#1E3A8A" stroke-width="1.2"/>
+  <text x="952" y="136" class="font box-title" fill="#1E3A8A">Web UI / REST API</text>
+  <text x="930" y="154" class="font box-desc" fill="#1E40AF">Interactive serving interface</text>
+  <text x="930" y="169" class="font box-desc" fill="#3B82F6" font-style="italic">(Planned — not yet implemented)</text>
+
+  <!-- ================= ROW 2 BOXES: BACKEND (GREEN) ================= -->
+  <!-- Col A: Query & Validation -->
+  <rect x="180" y="242" width="208" height="68" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <path d="M 193 261 L 201 255 L 209 261 L 209 268 L 201 273 L 193 268 Z" fill="none" stroke="#14532D" stroke-width="1.4"/>
+  <path d="M 197 264 L 200 267 L 205 261" fill="none" stroke="#14532D" stroke-width="1.4"/>
+  <text x="216" y="266" class="font box-title" fill="#14532D">Query &amp; Validation</text>
+  <text x="192" y="284" class="font box-desc" fill="#166534">recommend_movies(user_id, n)</text>
+  <text x="192" y="299" class="font box-desc" fill="#166534">get_similar_movies(title, top_n)</text>
+
+  <!-- Col B: Feature Pipeline -->
+  <rect x="416" y="242" width="200" height="68" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <rect x="429" y="256" width="14" height="4" rx="1" fill="#14532D"/>
+  <rect x="429" y="262" width="14" height="4" rx="1" fill="#16A34A"/>
+  <rect x="429" y="268" width="14" height="4" rx="1" fill="#14532D"/>
+  <text x="450" y="266" class="font box-title" fill="#14532D">Feature Pipeline</text>
+  <text x="428" y="284" class="font box-desc" fill="#166534">attach_features() — 8 features</text>
+  <text x="428" y="299" class="font box-desc" fill="#166534">Counts, avg ratings, year, SVD</text>
+
+  <!-- Col C: Post-Hoc Evaluator -->
+  <rect x="676" y="242" width="200" height="68" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <circle cx="696" cy="263" r="7" fill="none" stroke="#14532D" stroke-width="1.5"/>
+  <path d="M 692.5 263 L 695 265.5 L 700 260" fill="none" stroke="#14532D" stroke-width="1.5"/>
+  <text x="710" y="266" class="font box-title" fill="#14532D">Post-Hoc Evaluator</text>
+  <text x="688" y="284" class="font box-desc" fill="#166534">Ranks w/o truth (no leakage)</text>
+  <text x="688" y="299" class="font box-desc" fill="#166534">True Uplift@10 &amp; Coverage</text>
+
+  <!-- Col D: Online Policy Router (Planned, Dashed) -->
+  <rect x="918" y="242" width="230" height="68" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6" stroke-dasharray="6,4" fill-opacity="0.65"/>
+  <path d="M 932 263 L 938 257 L 944 263 L 938 269 Z" fill="none" stroke="#14532D" stroke-width="1.4"/>
+  <text x="952" y="266" class="font box-title" fill="#14532D">Online Policy Router</text>
+  <text x="930" y="284" class="font box-desc" fill="#166534">Real-time uplift re-ranking</text>
+  <text x="930" y="299" class="font box-desc" fill="#15803D" font-style="italic">(Planned — not yet implemented)</text>
+
+  <!-- ================= ROW 3 BOXES: AI / LOGIC (PURPLE) ================= -->
+  <!-- Col A: Genre Cosine Similarity -->
+  <rect x="180" y="372" width="208" height="70" rx="8" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <circle cx="196" cy="390" r="3" fill="#4C1D95"/>
+  <circle cx="207" cy="390" r="3" fill="#7C3AED"/>
+  <circle cx="201.5" cy="398" r="3" fill="#4C1D95"/>
+  <line x1="196" y1="390" x2="207" y2="390" stroke="#4C1D95" stroke-width="1.2"/>
+  <line x1="196" y1="390" x2="201.5" y2="398" stroke="#4C1D95" stroke-width="1.2"/>
+  <line x1="207" y1="390" x2="201.5" y2="398" stroke="#4C1D95" stroke-width="1.2"/>
+  <text x="217" y="396" class="font box-title" fill="#4C1D95">Genre Similarity</text>
+  <text x="192" y="414" class="font box-desc" fill="#5B21B6">MultiLabelBinarizer (18 genres)</text>
+  <text x="192" y="429" class="font box-desc" fill="#5B21B6">Pairwise cosine similarity</text>
+
+  <!-- Col B: TruncatedSVD -->
+  <rect x="416" y="372" width="200" height="70" rx="8" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <rect x="428" y="387" width="6" height="12" rx="1" fill="#4C1D95"/>
+  <rect x="436" y="387" width="4" height="12" rx="1" fill="#7C3AED"/>
+  <rect x="442" y="390" width="8" height="6" rx="1" fill="#4C1D95"/>
+  <text x="456" y="396" class="font box-title" fill="#4C1D95">TruncatedSVD (k=20)</text>
+  <text x="428" y="414" class="font box-desc" fill="#5B21B6">User 6040×20 · Item 20×3679</text>
+  <text x="428" y="429" class="font box-desc" fill="#5B21B6">Explained variance: 27.03%</text>
+
+  <!-- Col C: Causal Simulator (DGP) -->
+  <rect x="676" y="372" width="200" height="70" rx="8" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <path d="M 689 398 C 694 398, 695 386, 702 386" fill="none" stroke="#4C1D95" stroke-width="1.7"/>
+  <line x1="688" y1="398" x2="704" y2="398" stroke="#7C3AED" stroke-width="1"/>
+  <text x="710" y="396" class="font box-title" fill="#4C1D95">Causal Simulator (DGP)</text>
+  <text x="688" y="414" class="font box-desc" fill="#5B21B6">W ~ Bern(0.5) · logistic p₀, p₁</text>
+  <text x="688" y="429" class="font box-desc" fill="#5B21B6">Simulates Y ∈ {0,1} outcomes</text>
+
+  <!-- Col D: T-Learner Estimator -->
+  <rect x="918" y="372" width="230" height="70" rx="8" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <path d="M 932 388 L 939 388 L 943 398 M 939 388 L 946 388" fill="none" stroke="#4C1D95" stroke-width="1.5"/>
+  <circle cx="932" cy="388" r="2" fill="#7C3AED"/>
+  <circle cx="946" cy="388" r="2" fill="#7C3AED"/>
+  <text x="954" y="396" class="font box-title" fill="#4C1D95">T-Learner Uplift Models</text>
+  <text x="930" y="414" class="font box-desc" fill="#5B21B6">StandardScaler + LogisticReg ×2</text>
+  <text x="930" y="429" class="font box-desc" fill="#5B21B6">μ₀ (W=0) &amp; μ₁ (W=1) → uplift</text>
+
+  <!-- ================= ROW 4 BOXES: DATA (ORANGE) & EXTERNAL (GREY) ================= -->
+  <!-- Col A: MovieLens 1M (.dat) -->
+  <rect x="180" y="504" width="208" height="76" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.8"/>
+  <ellipse cx="200" cy="521" rx="8" ry="3" fill="none" stroke="#7C2D12" stroke-width="1.4"/>
+  <path d="M 192 521 L 192 531 A 8 3 0 0 0 208 531 L 208 521" fill="none" stroke="#7C2D12" stroke-width="1.4"/>
+  <text x="215" y="529" class="font box-title" fill="#7C2D12">MovieLens 1M (.dat)</text>
+  <text x="192" y="547" class="font box-desc" fill="#9A3412">ratings.dat · 1,000,209 rows</text>
+  <text x="192" y="562" class="font box-desc" fill="#9A3412">movies.dat · 3,883 titles</text>
+  <text x="192" y="574" class="font box-desc" fill="#C2410C" font-style="italic">(users.dat present, unused)</text>
+
+  <!-- Col B: 80/20 Split & Matrix -->
+  <rect x="416" y="504" width="200" height="76" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.8"/>
+  <rect x="428" y="518" width="14" height="14" rx="2" fill="none" stroke="#7C2D12" stroke-width="1.4"/>
+  <line x1="435" y1="518" x2="435" y2="532" stroke="#7C2D12" stroke-width="1.2"/>
+  <line x1="428" y1="525" x2="442" y2="525" stroke="#7C2D12" stroke-width="1.2"/>
+  <text x="449" y="529" class="font box-title" fill="#7C2D12">80/20 Split &amp; Matrix</text>
+  <text x="428" y="547" class="font box-desc" fill="#9A3412">Stratified by UserID (seed=42)</text>
+  <text x="428" y="562" class="font box-desc" fill="#9A3412">6,040 × 3,679 · zero-imputed</text>
+  <text x="428" y="574" class="font box-desc" fill="#9A3412">Matrix sparsity: 95.53%</text>
+
+  <!-- Col C: Top-25 Candidate Pools -->
+  <rect x="676" y="504" width="200" height="76" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.8"/>
+  <rect x="688" y="518" width="14" height="14" rx="2" fill="none" stroke="#7C2D12" stroke-width="1.4"/>
+  <line x1="691" y1="522" x2="699" y2="522" stroke="#7C2D12" stroke-width="1.3"/>
+  <line x1="691" y1="526" x2="699" y2="526" stroke="#7C2D12" stroke-width="1.3"/>
+  <line x1="691" y1="530" x2="696" y2="530" stroke="#7C2D12" stroke-width="1.3"/>
+  <text x="709" y="529" class="font box-title" fill="#7C2D12">Top-25 Candidates</text>
+  <text x="688" y="547" class="font box-desc" fill="#9A3412">First 2,000 users (80/20 split)</text>
+  <text x="688" y="562" class="font box-desc" fill="#9A3412">Train: 1,600 users / 40k pairs</text>
+  <text x="688" y="574" class="font box-desc" fill="#9A3412">Eval: 400 users / 10k pairs</text>
+
+  <!-- External: GroupLens Research (Solid Grey) -->
+  <rect x="922" y="518" width="132" height="62" rx="8" fill="#E5E7EB" stroke="#6B7280" stroke-width="1.6"/>
+  <text x="988" y="540" text-anchor="middle" class="font box-title" fill="#1F2937">GroupLens</text>
+  <text x="988" y="556" text-anchor="middle" class="font box-desc" fill="#374151">MovieLens 1M</text>
+  <text x="988" y="570" text-anchor="middle" class="font box-desc" fill="#4B5563">U of Minnesota</text>
+
+  <!-- External: Live A/B Logs (Planned, Dashed Grey) -->
+  <rect x="1062" y="518" width="86" height="62" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="1105" y="540" text-anchor="middle" class="font box-title" font-size="11.5" fill="#374151">A/B Logs</text>
+  <text x="1105" y="556" text-anchor="middle" class="font box-desc" fill="#4B5563">Live data</text>
+  <text x="1105" y="570" text-anchor="middle" class="font box-desc" fill="#6B7280" font-style="italic">(Planned)</text>
+
+  <!-- ================= LEGEND STRIP ================= -->
+  <rect x="36" y="636" width="1128" height="48" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <rect x="60" y="651" width="18" height="18" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="86" y="664" class="font legend-txt">Interface</text>
+
+  <rect x="180" y="651" width="18" height="18" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="206" y="664" class="font legend-txt">Backend / Pipeline</text>
+
+  <rect x="360" y="651" width="18" height="18" rx="4" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="386" y="664" class="font legend-txt">AI / Logic</text>
+
+  <rect x="492" y="651" width="18" height="18" rx="4" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="518" y="664" class="font legend-txt">Data</text>
+
+  <rect x="596" y="651" width="18" height="18" rx="4" fill="#E5E7EB" stroke="#6B7280" stroke-width="1.5"/>
+  <text x="622" y="664" class="font legend-txt">External Services</text>
+
+  <rect x="780" y="651" width="24" height="18" rx="4" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="812" y="664" class="font legend-txt">Dashed border = Planned</text>
+
+  <line x1="998" y1="660" x2="1032" y2="660" stroke="#6D28D9" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-purple)"/>
+  <text x="1040" y="664" class="font legend-txt">Post-hoc only</text>
+
+  <!-- Footer -->
+  <text x="600" y="707" text-anchor="middle" class="font foot-txt">Every solid component maps directly to Code.ipynb (16 code cells) and Neflix-Recommendation/ · Verified with Python 3.11.4, scikit-learn 1.9.0, pandas 3.0.6</text>
+</svg>
